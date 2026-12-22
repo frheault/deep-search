@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Search for Outlook</title>
+<meta name="description" content="Typo-tolerant, ranked search for Outlook on the web. It says where each word was found. Free, open source, and runs entirely in your browser.">
+<meta property="og:title" content="Deep Search for Outlook">
+<meta property="og:description" content="Typo-tolerant, ranked search for Outlook on the web. Free, open source, and runs entirely in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://frheault.github.io/deep-search/">
+<meta property="og:image" content="https://frheault.github.io/deep-search/assets/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon32.png">
+<script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* private window */ }</script>
+<style>
+  :root { color-scheme: light; --canvas:#f5f5f5; --card:#fff; --raise:#fafafa; --fg:#242424; --fg2:#424242; --fg3:#616161; --line:#e0e0e0; --line2:#d1d1d1;
+    --brand:#0f6cbd; --brand-h:#115ea3; --link:#0f6cbd; --tint:#ebf3fc; --bar:#0f6cbd; --shadow:0 2px 4px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.08); }
+  :root[data-theme=dark] { color-scheme: dark; --canvas:#141414; --card:#292929; --raise:#1f1f1f; --fg:#fff; --fg2:#d6d6d6; --fg3:#adadad; --line:#3d3d3d; --line2:#525252;
+    --brand:#115ea3; --brand-h:#0f6cbd; --link:#479ef5; --tint:#082338; --bar:#0a0a0a; --shadow:0 2px 4px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; --canvas:#141414; --card:#292929; --raise:#1f1f1f; --fg:#fff; --fg2:#d6d6d6; --fg3:#adadad; --line:#3d3d3d; --line2:#525252;
+    --brand:#115ea3; --brand-h:#0f6cbd; --link:#479ef5; --tint:#082338; --bar:#0a0a0a; --shadow:0 2px 4px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35); } }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { margin: 0; font: 16px/1.55 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif; background: var(--canvas); color: var(--fg); }
+  img, video { max-width: 100%; height: auto; display: block; }
+  a { color: var(--link); } :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 4px; }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bar); color: #fff; }
+  .bar div { max-width: 1120px; margin: auto; padding: 0 20px; height: 48px; display: flex; align-items: center; gap: 18px; font-size: 14px; }
+  .bar a { color: #fff; text-decoration: none; } .bar a:hover { text-decoration: underline; } .bar :focus-visible { outline-color: #fff; }
+  .bar .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; margin-right: auto; }
+  .bar button { border: 1px solid rgba(255,255,255,.45); background: transparent; color: #fff; font: inherit; border-radius: 4px; padding: 4px 12px; cursor: pointer; } .bar button:hover { background: rgba(255,255,255,.15); }
+  main { max-width: 1120px; margin: auto; padding: 0 20px; }
+  .hero { text-align: center; padding: 52px 0 30px; }
+  h1 { font-size: clamp(34px, 6vw, 54px); line-height: 1.12; margin: 0 0 14px; font-weight: 700; letter-spacing: -.01em; }
+  .hero p { max-width: 680px; margin: 0 auto 26px; color: var(--fg2); font-size: 19px; }
+  .get { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .btn { display: inline-block; padding: 9px 20px; border-radius: 4px; font-weight: 600; text-decoration: none; border: 1px solid var(--line2); background: var(--card); color: var(--fg); } .btn:hover { border-color: var(--link); }
+  .btn.main { background: var(--brand); border-color: var(--brand); color: #fff; } .btn.main:hover { background: var(--brand-h); }
+  .frame { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); background: var(--card); }
+  .frame video { width: 100%; }
+  section { padding: 44px 0 8px; } h2 { font-size: 28px; line-height: 1.25; margin: 0 0 20px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .card div { padding: 14px 18px 18px; } .card img { width: 100%; border-bottom: 1px solid var(--line); }
+  h3 { margin: 0 0 4px; font-size: 18px; font-weight: 600; } .card p { margin: 0; color: var(--fg2); font-size: 15px; }
+  .cmp { position: relative; --at: 50%; } .cmp img { width: 100%; } .cmp .top { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--at)); }
+  .cmp i { position: absolute; top: 0; bottom: 0; left: var(--at); width: 4px; margin-left: -2px; background: #0f6cbd; pointer-events: none; }
+  .cmp i::after { content: "\25C0\25B6"; position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; margin: -21px; border-radius: 50%; background: #fff; color: #0f6cbd; border: 2px solid #0f6cbd; display: grid; place-items: center; font-size: 13px; }
+  .cmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; } .cmp:has(input:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; } .cols .card div { padding: 18px 20px; }
+  .cols ul { margin: 8px 0 0; padding-left: 18px; color: var(--fg2); font-size: 15px; } .cols li + li { margin-top: 6px; } .cols p { margin-top: 8px; }
+  footer { max-width: 1120px; margin: 48px auto 0; padding: 20px; border-top: 1px solid var(--line); color: var(--fg3); font-size: 14px; }
+  footer a { margin-right: 16px; } footer p { margin: 10px 0 0; }
+  @media (max-width: 640px) { .bar .nav { display: none; } .hero { padding-top: 34px; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="bar"><div>
+  <a class="logo" href="#top"><img src="assets/icon32.png" width="24" height="24" alt="">Deep Search</a>
+  <a class="nav" href="#features">Features</a><a class="nav" href="#privacy">Privacy</a>
+  <a href="https://github.com/frheault/deep-search-for-outlook">GitHub</a>
+  <button type="button" id="theme">Dark</button>
+</div></header>
+<main id="top">
+  <div class="hero">
+    <h1>Deep Search for Outlook</h1>
+    <p>Find the email even with a typo or half the words. Results are ranked, and each word says where it was found: subject, body or attachment. Free, and entirely in your browser.</p>
+    <div class="get">
+      <a class="btn" data-b="chrome" href="https://chromewebstore.google.com/detail/deep-search-for-outlook/hlkchodfdpagbngfloldplecdpbkepii">Add to Chrome</a>
+      <a class="btn" data-b="edge" href="https://microsoftedge.microsoft.com/addons/detail/deep-search-for-outlook/kobgnfaabopjjfbbliddkikpenfcbami">Add to Edge</a>
+      <a class="btn" data-b="firefox" href="https://addons.mozilla.org/firefox/addon/deep-search-for-outlook/">Add to Firefox</a>
+    </div>
+  </div>
+  <div class="frame"><video controls muted playsinline preload="metadata" poster="assets/poster.jpg" width="1920" height="1080" aria-label="Demo, without sound: a search with a typo, ranked results, opening an email, a detailed search in the form, and dark and light themes">
+    <source src="assets/demo.mp4" type="video/mp4">
+  </video></div>
+
+  <section id="features"><h2>What it does</h2><div class="grid">
+    <article class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/search.jpg"><img loading="lazy" src="assets/search.gif" width="800" height="450" alt="Typing a search with a typo, then results appearing"></picture><div><h3>Forgives typos</h3><p>Type &ldquo;budgte&rdquo;, find &ldquo;budget&rdquo;. Plurals, word roots and synonyms too, in English and French.</p></div></article>
+    <article class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/rank.jpg"><img loading="lazy" src="assets/rank.gif" width="800" height="450" alt="Scrolling results grouped from strong to weak matches"></picture><div><h3>Ranks what it finds</h3><p>Every email gets a score from 0 to 100, from strong matches to weak ones. Regroup, sort, filter or export the list.</p></div></article>
+    <article class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tooltip.jpg"><img loading="lazy" src="assets/tooltip.gif" width="800" height="450" alt="Pointing at a score shows how it was worked out"></picture><div><h3>Explains every score</h3><p>Point at a score to see what each word earned, and where it was found.</p></div></article>
+    <article class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/open.jpg"><img loading="lazy" src="assets/open.gif" width="800" height="450" alt="Clicking a result opens the email in Outlook"></picture><div><h3>Stays inside Outlook</h3><p>Results open in a panel under your mail. Click one to open the email right there.</p></div></article>
+    <article class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/form.jpg"><img loading="lazy" src="assets/form.gif" width="800" height="450" alt="Filling the search form: words, exclusions, senders, attachment type"></picture><div><h3>Precise when you need it</h3><p>Combine exact words, exclusions, people, dates, categories and attachment types in one form.</p></div></article>
+    <article class="card"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/places.jpg"><img loading="lazy" src="assets/places.gif" width="800" height="450" alt="Results labelled body or in attached file"></picture><div><h3>Body or attachment?</h3><p>Outlook doesn&rsquo;t say. Deep Search checks, opening emails you have already read if it must. You can turn that off.</p></div></article>
+  </div></section>
+
+  <section><h2>Dark or light, like your Outlook</h2>
+    <div class="frame cmp" id="cmp"><img loading="lazy" src="assets/dark.png" width="1280" height="720" alt="Results in dark theme"><img loading="lazy" class="top" src="assets/light.png" width="1280" height="720" alt="The same results in light theme"><i></i>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare dark and light"></div>
+  </section>
+
+  <section id="privacy"><h2>Good to know</h2><div class="cols">
+    <article class="card"><div><h3>Your mail stays with you</h3><ul>
+      <li>No server, no account, no analytics. Nothing is sent to the developer or anyone else.</li>
+      <li>Results stay in memory until the browser closes. Search history is encrypted on your computer.</li>
+      <li>The text of emails it opens to check is not kept. Unread emails are not opened.</li></ul>
+      <p><a href="https://github.com/frheault/deep-search-for-outlook/blob/main/docs/PRIVACY.md">Full privacy policy</a></p></div></article>
+    <article class="card"><div><h3>Limits</h3><ul>
+      <li>Developed by a Canadian, for Outlook and emails in English and French only. Elsewhere, results may differ.</li>
+      <li>Thorough rather than instant: most searches take about a minute.</li>
+      <li>For Outlook on the web, not the desktop or phone apps.</li></ul>
+      <p><a href="https://github.com/frheault/deep-search-for-outlook/blob/main/docs/USAGE.md">Usage guide</a></p></div></article>
+    <article class="card"><div><h3>Made with AI</h3><ul>
+      <li>The extension, this page and the video were made with AI tools, directed by the author.</li>
+      <li>The extension itself uses no AI service: it is ordinary code that runs in your browser.</li>
+      <li>The code is open for anyone to check.</li></ul>
+      <p><a href="https://github.com/frheault/deep-search-for-outlook">Source code</a></p></div></article>
+  </div></section>
+</main>
+<footer>
+  <a href="https://github.com/frheault/deep-search-for-outlook">GitHub</a><a href="https://github.com/frheault/deep-search-for-outlook/issues">Report a problem</a><a href="https://buymeacoffee.com/frheault">Buy me a coffee</a>
+  <p>The emails and people shown are invented, in a simulated Outlook. Not affiliated with or endorsed by Microsoft. Outlook and Microsoft 365 are trademarks of Microsoft Corporation.</p>
+</footer>
+<script>
+  const root = document.documentElement, btn = document.getElementById("theme"), sys = matchMedia("(prefers-color-scheme: dark)");
+  const dark = () => (root.dataset.theme || (sys.matches ? "dark" : "light")) === "dark";
+  const label = () => { btn.textContent = dark() ? "Light" : "Dark"; btn.setAttribute("aria-label", "Switch to " + btn.textContent.toLowerCase() + " theme"); };
+  btn.addEventListener("click", () => { root.dataset.theme = dark() ? "light" : "dark"; try { localStorage.setItem("theme", root.dataset.theme); } catch (e) { /* private window */ } label(); });
+  sys.addEventListener("change", label); label();
+  const cmp = document.getElementById("cmp"); cmp.querySelector("input").addEventListener("input", (e) => cmp.style.setProperty("--at", e.target.value + "%"));
+  const ua = navigator.userAgent, b = /Edg\//.test(ua) ? "edge" : /Firefox\//.test(ua) ? "firefox" : "chrome"; // the button for this browser stands out
+  document.querySelector('[data-b="' + b + '"]').classList.add("main");
+</script>
+</body>
+</html>
